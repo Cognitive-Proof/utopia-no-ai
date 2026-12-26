@@ -1,0 +1,49 @@
+{
+  "name": "utopia-no-ai",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "Utopia No-AI Registry: a person declares that an image was made without generative AI, the registry backs it with a revocable credential, and both go into the image",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "db": "docker compose up -d mongo",
+    "dev": "node --env-file-if-exists=.env.local server.mjs --dev",
+    "dev:fakes": "FAKE_LOGIN=yes node --env-file-if-exists=.env.local server.mjs --dev",
+    "build": "next build",
+    "start": "node --env-file-if-exists=.env.local server.mjs",
+    "typecheck": "tsc --noEmit",
+    "build:signer": "wasm-pack build signer --release --target nodejs --out-dir pkg --no-pack",
+    "test": "tsx --test scripts/unit.test.ts",
+    "test:e2e": "node --env-file-if-exists=.env.local --import tsx scripts/e2e.ts",
+    "wallet": "tsx scripts/wallet.ts"
+  },
+  "dependencies": {
+    "@cognitive-proof/credo-cawg": "0.2.0",
+    "@credo-ts/core": "0.8.0-alpha-20261203095846",
+    "@credo-ts/didcomm": "0.8.0-alpha-20261203095846",
+    "@credo-ts/node": "0.8.0-alpha-20261203095846",
+    "@peculiar/x509": "1.14.3",
+    "better-auth": "1.7.31",
+    "jose": "6.3.1",
+    "mongodb": "7.10.1",
+    "next": "16.5.3",
+    "qrcode": "1.5.4",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "reflect-metadata": "0.2.2",
+    "sharp": "0.35.6",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@types/jsonld": "1.5.15",
+    "@types/node": "22.20.8",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/ws": "8.18.2",
+    "jsonld": "9.0.0",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

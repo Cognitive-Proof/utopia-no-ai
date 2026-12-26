@@ -1,0 +1,8 @@
+node_modules
+.next
+data
+docs
+.env*
+.git
+signer/target
+signer/pkg
