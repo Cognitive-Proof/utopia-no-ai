@@ -4,7 +4,7 @@
 // The registry checks the image, issues the credential, and asks the person's wallet to sign for the image with the
 // credential in it. A job is kept in memory only: its image is there too, and the wallet's WebSocket ends at this
 // process, so the registry runs as one instance. The declaration is in the database, and counts only once it's signed.
-import { createHash, randomBytes, randomInt } from 'node:crypto'
+import { createHash, randomBytes, randomInt, sign } from 'node:crypto'
 
 import { CawgSignoffRequester, SignoffDeclined, SignoffExpired, SignoffRefusal, SignoffWalletProblem } from '@cognitive-proof/credo-cawg'
 import QRCode from 'qrcode'
@@ -167,6 +167,7 @@ async function run(job: Job, user: User, bytes: Buffer, format: ImageFormat) {
     domain: `${PUBLIC_URL}/sign-off`,
     purpose: `You declare for ${job.filename}: “${STATEMENT}” The ${REGISTRY_NAME} backs you. Code ${job.code}`,
     requesterDid: identity.did,
+    requesterKey: { kid: identity.kid, sign: async (data) => sign(null, data, identity.privateKey) },
     asset: { format, sha256: createHash('sha256').update(bytes).digest('base64url'), title: job.filename },
     thumbnail,
     assertions: [
