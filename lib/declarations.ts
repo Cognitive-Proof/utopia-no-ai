@@ -6,7 +6,7 @@ import { Binary, MongoServerError } from 'mongodb'
 import type { CheckResult } from './checks'
 import { recordUrl, STATEMENT } from './config'
 import { issueCredential } from './credential'
-import { declarations, type Declaration } from './db'
+import { dbReady, declarations, type Declaration } from './db'
 import { InputError, NotFound } from './errors'
 import { randomIndex } from './status'
 
@@ -14,6 +14,7 @@ const KEY = /^[A-Za-z0-9_-]{16}$/
 
 /** Issues the credential and stores it as `pending`. */
 export async function createDeclaration(d: Pick<Declaration, 'ownerId' | 'ownerName' | 'filename' | 'format' | 'contentHash'> & { checks: CheckResult[]; thumbnail: Buffer }) {
+  await dbReady() // two declarations must never share a status index
   for (let tries = 0; ; tries++) {
     const key = randomBytes(12).toString('base64url')
     const statusIndex = randomIndex()

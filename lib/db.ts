@@ -32,24 +32,26 @@ export type Declaration = {
   reason?: string
 }
 
-type Db = { client: MongoClient; ready: Promise<void> }
+type Db = { client: MongoClient; ready?: Promise<void> }
 const g = globalThis as typeof globalThis & { __noAiDb?: Db }
+const state: Db = (g.__noAiDb ??= { client: new MongoClient(MONGODB_URI) })
 
-function open(): Db {
-  const client = new MongoClient(MONGODB_URI)
-  const c = client.db().collection('declarations')
-  const ready = (async () => {
-    await client.connect()
-    await c.createIndex({ statusIndex: 1 }, { unique: true })
-    await c.createIndex({ ownerId: 1, createdAt: -1 })
-    await c.createIndex({ state: 1, createdAt: -1 })
-    await c.createIndex({ contentHash: 1 })
-  })()
-  ready.catch(() => undefined) // whoever awaits dbReady() gets the error
-  return { client, ready }
-}
-
-const state = (g.__noAiDb ??= open())
 export const db = state.client.db()
 export const declarations: Collection<Declaration> = db.collection<Declaration>('declarations')
-export const dbReady = () => state.ready
+
+async function prepare() {
+  await state.client.connect()
+  await declarations.createIndex({ statusIndex: 1 }, { unique: true })
+  await declarations.createIndex({ ownerId: 1, createdAt: -1 })
+  await declarations.createIndex({ state: 1, createdAt: -1 })
+  await declarations.createIndex({ contentHash: 1 })
+}
+
+/** Resolves once the indexes exist. After a failure the next call tries again: a new service account waits for access. */
+export function dbReady(): Promise<void> {
+  state.ready ??= prepare().catch((e: unknown) => {
+    state.ready = undefined
+    throw e
+  })
+  return state.ready
+}
