@@ -4,7 +4,7 @@ Most images don't say where they came from. Here someone declares that an image 
 registry backs them, and both go into the image as a credential. Part of [Utopia World](https://utopia-world.dev), a
 fictional country for testing: never trust its credentials or certificates outside it.
 
-Planned host: `https://no-ai.utopia-world.dev`.
+Live at https://no-ai.utopia-world.dev.
 
 ## How it works
 
