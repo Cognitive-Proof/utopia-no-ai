@@ -168,7 +168,7 @@ async function run(job: Job, user: User, bytes: Buffer, format: ImageFormat) {
     purpose: `You declare for ${job.filename}: “${STATEMENT}” The ${REGISTRY_NAME} backs you. Code ${job.code}`,
     requesterDid: identity.did,
     requesterKey: { kid: identity.kid, sign: async (data) => sign(null, data, identity.privateKey) },
-    asset: { format, sha256: createHash('sha256').update(bytes).digest('base64url'), title: job.filename },
+    asset: { format, sha256: createHash('sha256').update(bytes).digest('base64url') },
     thumbnail,
     assertions: [
       { label: ACTIONS, summary: `Opened by the ${REGISTRY_NAME}; the picture is unchanged` },

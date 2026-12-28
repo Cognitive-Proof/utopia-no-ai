@@ -153,6 +153,13 @@ async function main() {
   assert.equal((await alice.until(cancelled.id, 'failed')).error, 'Cancelled.')
   ok('declined or cancelled: its credential never counts')
 
+  const unlisted = await testWallet({ revocationList: false })
+  const unchecked = await alice.start(await picture('png'), 'unchecked.png')
+  await (await unlisted.start(unchecked.invitation!.url)).approve().then(() => assert.fail('signed without a revocation list'), () => undefined)
+  assert.match((await alice.until(unchecked.id, 'failed', 'signed')).error ?? '', /status of the certificate/)
+  await unlisted.close()
+  ok('refused: a certificate that doesn’t say where its revocation list is')
+
   assert.equal((await alice.upload(await picture('png'), 'x.png', 'no')).status, 400)
   assert.equal((await alice.upload(Buffer.from('not an image'), 'x.png')).status, 400)
   assert.equal((await alice.upload(new Uint8Array(21 * 1024 * 1024), 'big.png')).status, 413)
